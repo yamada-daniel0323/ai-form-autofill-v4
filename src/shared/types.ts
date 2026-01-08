@@ -1,0 +1,43 @@
+// Shared type definitions
+
+export interface Profile {
+    id?: number;
+    companyName: string;
+    contactName: string;
+    email: string;
+    phone: string;
+    message: string;
+    createdAt?: string;
+}
+
+export interface TargetSite {
+    url: string;
+    companyName?: string;
+}
+
+export interface FormSelector {
+    name?: string;
+    company?: string;
+    email?: string;
+    phone?: string;
+    message?: string;
+    consent?: string;
+    submitButton: string;
+}
+
+export interface SubmissionResult {
+    url: string;
+    companyName?: string;
+    status: 'success' | 'failed' | 'manual';
+    message: string;
+    timestamp: string;
+}
+
+export interface SubmissionLog {
+    id?: number;
+    url: string;
+    companyName?: string;
+    status: string;
+    message: string;
+    timestamp: string;
+}
