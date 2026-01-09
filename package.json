@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "start:backend": "tsx src/backend/index.ts",
-    "start:server": "tsx src/backend/server.ts",
+    "start:server": "tsx watch src/backend/server.ts",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
@@ -16,6 +16,7 @@
     "better-sqlite3": "^12.5.0",
     "cors": "^2.8.5",
     "csv-parse": "^6.1.0",
+    "date-fns": "^4.1.0",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
     "lucide-react": "^0.562.0",

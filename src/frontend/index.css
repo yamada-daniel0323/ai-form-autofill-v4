@@ -1,13 +1,40 @@
 @import "tailwindcss";
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+
 @theme {
-  --color-primary: #0288d1;
-  --color-background: #e0f2f1;
+  /* Colors - Premium White/Gray/Orange Palette */
+  --color-primary: #f97316;
+  /* Orange-500: Premium Accent */
+  --color-primary-foreground: #ffffff;
+  --color-primary-hover: #ea580c;
+  /* Orange-600 */
+
+  --color-background: #f8fafc;
+  /* Slate-50 - Clean & Soft background */
+  --color-surface: #ffffff;
+
+  --color-text-main: #1e293b;
+  /* Slate-800 - High contrast text */
+  --color-text-muted: #64748b;
+  /* Slate-500 - Secondary text */
+  --color-border: #e2e8f0;
+  /* Slate-200 */
+
+  /* Shadows - Soft & Deep */
+  --shadow-soft: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  --shadow-card: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+
+  /* Radii */
+  --radius-base: 0.5rem;
+  --radius-lg: 0.75rem;
 }
 
 body {
   background-color: var(--color-background);
-  color: rgb(31 41 55);
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
+  color: var(--color-text-main);
+  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }

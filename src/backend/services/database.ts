@@ -3,16 +3,21 @@ import { readFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import type { Profile, SubmissionLog } from "../../shared/types.js";
+import { CacheService } from "./cache.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 export class DatabaseService {
     private db: Database.Database;
+    public cache: CacheService;
 
     constructor(dbPath: string = "./data.db") {
         this.db = new Database(dbPath);
         this.initialize();
+        this.cache = new CacheService(this.db);
+        // デフォルトのフォームパターンを初期化
+        this.cache.initializeDefaultPatterns();
     }
 
     /**

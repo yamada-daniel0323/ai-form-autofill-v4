@@ -85,7 +85,7 @@ router.post('/start', upload.single('csv'), async (req, res) => {
             return;
         }
 
-        const playwright = new PlaywrightService(apiKey);
+        const playwright = new PlaywrightService(apiKey, db.cache);
         await playwright.launchBrowser(true);
 
         for (let i = 0; i < targets.length; i++) {
@@ -176,6 +176,80 @@ router.post('/manual', async (req, res) => {
         res.json({ status: 'completed', message: 'Manual intervention completed' });
     } catch (error) {
         res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+    }
+});
+
+// Batch manual fallback - 失敗したURLを一括で手動対応
+router.post('/manual-batch', async (req, res) => {
+    const { urls } = req.body;
+
+    if (!urls || !Array.isArray(urls) || urls.length === 0) {
+        return res.status(400).json({ error: 'URLs array is required' });
+    }
+
+    try {
+        // Get first profile
+        const profiles = db.getAllProfiles();
+        if (profiles.length === 0) {
+            return res.status(400).json({ error: 'No profile found' });
+        }
+        const profile = profiles[0];
+
+        const apiKey = process.env.GEMINI_API_KEY;
+        if (!apiKey) {
+            return res.status(500).json({ error: 'GEMINI_API_KEY not set' });
+        }
+
+        // レスポンスを即座に返す
+        res.json({
+            status: 'started',
+            message: `Batch manual processing started for ${urls.length} URL(s)`
+        });
+
+        // バックグラウンドで処理
+        const playwright = new PlaywrightService(apiKey, db.cache);
+
+        for (let i = 0; i < urls.length; i++) {
+            const url = urls[i];
+            console.log(`\n=== Manual processing ${i + 1}/${urls.length}: ${url} ===`);
+
+            try {
+                const result = await playwright.manualFallback(url, profile);
+
+                // manualFallbackの戻り値に基づいてステータスを決定
+                const status = result === 'success' ? 'manual-success' : 'manual-failed';
+                const message = result === 'success'
+                    ? 'Manual submission successful'
+                    : 'Manual submission failed';
+
+                // ログを更新
+                db.createLog({
+                    url,
+                    companyName: profile.companyName,
+                    status,
+                    message,
+                });
+
+                console.log(`✅ Manual processing completed for ${url} - Status: ${status}`);
+            } catch (error) {
+                console.error(`❌ Manual processing failed for ${url}:`, error);
+                db.createLog({
+                    url,
+                    companyName: profile.companyName,
+                    status: 'failed',
+                    message: `Manual processing failed: ${error instanceof Error ? error.message : String(error)}`,
+                });
+            }
+
+            // 次のURLへ進む前に少し待機
+            if (i < urls.length - 1) {
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+        }
+
+        console.log(`\n=== Batch manual processing completed for ${urls.length} URL(s) ===`);
+    } catch (error) {
+        console.error('Batch manual processing error:', error);
     }
 });
 

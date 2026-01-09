@@ -80,6 +80,16 @@ export const submissionApi = {
         if (!res.ok) throw new Error('Failed to start manual mode');
     },
 
+    manualBatch: async (urls: string[]): Promise<{ status: string; message: string }> => {
+        const res = await fetch(`${API_BASE}/submit/manual-batch`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ urls }),
+        });
+        if (!res.ok) throw new Error('Failed to start batch manual processing');
+        return res.json();
+    },
+
     getStatus: async (): Promise<{ isRunning: boolean; shouldStop: boolean }> => {
         const res = await fetch(`${API_BASE}/submit/status`);
         if (!res.ok) throw new Error('Failed to get status');

@@ -131,8 +131,11 @@ export class PlaywrightService {
      * フォームを入力済みの状態でブラウザを開いたまま待機
      */
     async manualFallback(url: string, profile: Profile): Promise<void> {
-        // ヘッドレスモードを無効にして起動
-        const browser = await chromium.launch({ headless: false });
+        // ヘッドレスモードを無効にして全画面で起動
+        const browser = await chromium.launch({
+            headless: false,
+            args: ['--start-fullscreen']
+        });
         const page = await browser.newPage();
 
         try {

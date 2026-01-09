@@ -41,3 +41,21 @@ export interface SubmissionLog {
     message: string;
     timestamp: string;
 }
+
+export interface CachedSelector {
+    id?: number;
+    domain: string;
+    selectors: FormSelector;
+    successCount: number;
+    lastSuccess: string;
+    createdAt?: string;
+}
+
+export interface FormPattern {
+    id?: number;
+    name: string;
+    pattern: string; // 正規表現パターン
+    selectors: FormSelector;
+    priority: number;
+    createdAt?: string;
+}
