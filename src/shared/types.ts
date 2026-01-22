@@ -31,6 +31,7 @@ export interface SubmissionResult {
     status: 'success' | 'failed' | 'manual';
     message: string;
     timestamp: string;
+    screenshotPath?: string;
 }
 
 export interface SubmissionLog {
@@ -38,8 +39,11 @@ export interface SubmissionLog {
     url: string;
     companyName?: string;
     status: string;
-    message: string;
+    message?: string;
+    jobId?: string;
+    jobName?: string;
     timestamp: string;
+    screenshotPath?: string;
 }
 
 export interface CachedSelector {

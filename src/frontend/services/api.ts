@@ -46,9 +46,10 @@ export const profileApi = {
 
 // Submission API
 export const submissionApi = {
-    start: async (csvFile: File, profileId?: number): Promise<{ status: string; totalTargets: number }> => {
+    start: async (csvFile: File, filterMode: 'none' | 'success-only' | 'all' = 'none', profileId?: number): Promise<{ status: string; totalTargets: number; duplicates?: any }> => {
         const formData = new FormData();
         formData.append('csv', csvFile);
+        formData.append('filterMode', filterMode);
         if (profileId) {
             formData.append('profileId', profileId.toString());
         }

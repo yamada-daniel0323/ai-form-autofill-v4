@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3001:3001"
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - PORT=3001
+      - CHOKIDAR_USEPOLLING=true
+      # Add other environment variables from .env here or use env_file
+    env_file:
+      - .env
+    command: npm run dev

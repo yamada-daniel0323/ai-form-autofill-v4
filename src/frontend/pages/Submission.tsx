@@ -14,10 +14,24 @@ interface LogEntry {
     message: string;
 }
 
+interface DuplicateInfo {
+    url: string;
+    lastSubmitted: string;
+    status: string;
+    message?: string;
+}
+
+interface DuplicateResult {
+    success: DuplicateInfo[];
+    failed: DuplicateInfo[];
+}
+
 export default function Submission() {
     const [csvFile, setCsvFile] = useState<File | null>(null);
     const [isRunning, setIsRunning] = useState(false);
     const [logs, setLogs] = useState<LogEntry[]>([]);
+    const [duplicates, setDuplicates] = useState<DuplicateResult | null>(null);
+    const [filterMode, setFilterMode] = useState<'none' | 'success-only' | 'all'>('success-only');
     const logsEndRef = useRef<HTMLDivElement>(null);
     const wsRef = useRef<LogsWebSocket | null>(null);
 
@@ -65,8 +79,13 @@ export default function Submission() {
             setIsRunning(true);
             setLogs([]);
 
-            const result = await submissionApi.start(csvFile);
+            const result = await submissionApi.start(csvFile, filterMode);
             console.log('Submission started:', result);
+
+            // Store duplicate info if available
+            if (result.duplicates) {
+                setDuplicates(result.duplicates);
+            }
 
             // Note: isRunning will be set to false when we receive completion log from WebSocket
         } catch (error) {
@@ -139,6 +158,62 @@ export default function Submission() {
                                     disabled={isRunning}
                                 />
                             </label>
+
+                            {/* Duplicate Warning */}
+                            {duplicates && (duplicates.success.length > 0 || duplicates.failed.length > 0) && (
+                                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 space-y-3">
+                                    <div className="flex items-start gap-2">
+                                        <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+                                        <div className="flex-1">
+                                            <h4 className="font-semibold text-amber-900 text-sm">重複URLが見つかりました</h4>
+                                            <p className="text-xs text-amber-700 mt-1">
+                                                成功済み: <span className="font-semibold text-emerald-700">{duplicates.success.length}件</span>
+                                                {' / '}
+                                                失敗済み: <span className="font-semibold text-red-700">{duplicates.failed.length}件</span>
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <label className="text-xs font-medium text-slate-700">フィルタリングオプション</label>
+                                        <div className="space-y-1.5">
+                                            <label className="flex items-center gap-2 cursor-pointer">
+                                                <input
+                                                    type="radio"
+                                                    name="filterMode"
+                                                    value="none"
+                                                    checked={filterMode === 'none'}
+                                                    onChange={(e) => setFilterMode(e.target.value as any)}
+                                                    className="text-[var(--color-primary)]"
+                                                />
+                                                <span className="text-sm text-slate-700">すべて送信（重複を無視）</span>
+                                            </label>
+                                            <label className="flex items-center gap-2 cursor-pointer">
+                                                <input
+                                                    type="radio"
+                                                    name="filterMode"
+                                                    value="success-only"
+                                                    checked={filterMode === 'success-only'}
+                                                    onChange={(e) => setFilterMode(e.target.value as any)}
+                                                    className="text-[var(--color-primary)]"
+                                                />
+                                                <span className="text-sm text-slate-700">成功済みを除外（推奨）</span>
+                                            </label>
+                                            <label className="flex items-center gap-2 cursor-pointer">
+                                                <input
+                                                    type="radio"
+                                                    name="filterMode"
+                                                    value="all"
+                                                    checked={filterMode === 'all'}
+                                                    onChange={(e) => setFilterMode(e.target.value as any)}
+                                                    className="text-[var(--color-primary)]"
+                                                />
+                                                <span className="text-sm text-slate-700">すべての重複を除外</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
 
                             <div className="pt-2 flex flex-col gap-3">
                                 <Button

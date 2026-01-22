@@ -51,7 +51,7 @@ export class GeminiService {
 \`\`\`
 
 ## HTML
-${html.substring(0, 50000)}
+${html.substring(0, 100000)}
 
 JSON形式で返答してください。
 `;
@@ -142,7 +142,7 @@ JSON形式で返答してください。
 \`\`\`
 
 ## HTML
-${html.substring(0, 50000)}
+${html.substring(0, 100000)}
 
 JSON配列形式で返答してください。
 `;
@@ -219,7 +219,7 @@ JSON配列形式で返答してください。
 \`\`\`
 
 ## HTML
-${html.substring(0, 50000)}
+${html.substring(0, 100000)}
 
 JSON形式で返答してください。
 `;
@@ -262,11 +262,75 @@ JSON形式で返答してください。
     }
 
     /**
+     * 確認画面かどうかを判定し、送信確定ボタンのセレクタを返す
+     * @param html ページのHTML
+     * @returns 確認画面情報（isConfirmationPage: boolean, submitButtonSelector: string | null）
+     */
+    async analyzeConfirmationPage(html: string): Promise<{ isConfirmationPage: boolean; submitButtonSelector: string | null }> {
+        const prompt = `
+あなたはWebフォーム解析のエキスパートです。以下のHTMLが「入力内容の確認画面」であるかどうかを判定し、もしそうであれば「送信を確定するボタン」のセレクタを特定してください。
+
+## 指示
+1. 以下のキーワードが含まれているか確認し、確認画面かどうかを判定してください：
+   - 入力内容の確認
+   - 以下の内容で送信します
+   - 修正する
+   - 確認画面
+   - confirm
+
+2. 確認画面である場合、**送信を確定するボタン**（「送信する」「この内容で送信」など）のCSSセレクタを特定してください。
+   - 「修正する」「戻る」ボタンと間違えないように注意してください。
+
+3. **必ず以下のJSON形式のみで返答してください（説明文は不要）**：
+\`\`\`json
+{
+  "isConfirmationPage": true または false,
+  "submitButtonSelector": "送信確定ボタンのセレクタ（確認画面でない場合はnull）"
+}
+\`\`\`
+
+## HTML
+${html.substring(0, 100000)}
+
+JSON形式で返答してください。
+`;
+
+        try {
+            const result = await this.model.generateContent(prompt);
+            const response = result.response;
+            const text = response.text();
+
+            // JSONを抽出
+            const jsonMatch = text.match(/```json\s*([\s\S]*?)\s*```/) || text.match(/\{[\s\S]*\}/);
+
+            if (!jsonMatch) {
+                console.log("⚠️  Failed to extract JSON from Gemini response for confirmation page detection");
+                return { isConfirmationPage: false, submitButtonSelector: null };
+            }
+
+            const jsonText = jsonMatch[1] || jsonMatch[0];
+            const resultData = JSON.parse(jsonText);
+
+            console.log("=== Confirmation Page Analysis ===");
+            console.log("Is Confirmation Page:", resultData.isConfirmationPage);
+            console.log("Submit Button Selector:", resultData.submitButtonSelector);
+
+            return {
+                isConfirmationPage: resultData.isConfirmationPage,
+                submitButtonSelector: resultData.submitButtonSelector
+            };
+        } catch (error) {
+            console.error("Confirmation page analysis error:", error);
+            return { isConfirmationPage: false, submitButtonSelector: null };
+        }
+    }
+
+    /**
      * APIレート制限を考慮した待機
      */
     async waitForRateLimit(): Promise<void> {
-        // gemini-1.5-flash: 無料枠は15 requests/minute (1リクエスト/4秒)
-        // 安全のため5秒待機
-        await new Promise(resolve => setTimeout(resolve, 5000));
+        // gemini-2.5-flash: 無料枠は15 requests/minute (1リクエスト/4秒)
+        // 安全のため4秒待機
+        await new Promise(resolve => setTimeout(resolve, 4000));
     }
 }

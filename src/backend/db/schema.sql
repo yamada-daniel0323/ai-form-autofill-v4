@@ -16,6 +16,9 @@ CREATE TABLE IF NOT EXISTS submission_logs (
   company_name TEXT,
   status TEXT NOT NULL,
   message TEXT,
+  job_id TEXT, -- 実行ジョブID (UUID等)
+  job_name TEXT, -- ジョブ名 (CSVファイル名等)
+  screenshot_path TEXT, -- エラー時のスクリーンショット
   timestamp TEXT DEFAULT (datetime('now', 'localtime'))
 );
 

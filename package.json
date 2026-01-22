@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "concurrently \"npm run start:server\" \"npm run dev:frontend\"",
+    "dev:frontend": "vite --host 0.0.0.0",
     "start:backend": "tsx src/backend/index.ts",
     "start:server": "tsx watch src/backend/server.ts",
     "build": "tsc -b && vite build",
@@ -40,6 +41,7 @@
     "@types/ws": "^8.18.1",
     "@vitejs/plugin-react": "^5.1.1",
     "autoprefixer": "^10.4.23",
+    "concurrently": "^9.2.1",
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",

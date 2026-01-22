@@ -1,5 +1,6 @@
 import Database from "better-sqlite3";
 import type { FormSelector, CachedSelector, FormPattern } from "../../shared/types.js";
+import type { CachedSelectorRow, FormPatternRow } from "../../shared/db-types.js";
 
 export class CacheService {
     private db: Database.Database;
@@ -17,7 +18,7 @@ export class CacheService {
      */
     getCachedSelectors(domain: string): FormSelector | null {
         const stmt = this.db.prepare("SELECT * FROM selector_cache WHERE domain = ?");
-        const row = stmt.get(domain) as any;
+        const row = stmt.get(domain) as CachedSelectorRow | undefined;
 
         if (!row) {
             console.log(`📦 Cache miss for domain: ${domain}`);
@@ -93,7 +94,7 @@ export class CacheService {
      */
     getAllCachedSelectors(): CachedSelector[] {
         const stmt = this.db.prepare("SELECT * FROM selector_cache ORDER BY success_count DESC");
-        const rows = stmt.all() as any[];
+        const rows = stmt.all() as CachedSelectorRow[];
 
         return rows.map(row => ({
             id: row.id,
@@ -114,7 +115,7 @@ export class CacheService {
      */
     getFormPattern(url: string): { name: string; selectors: FormSelector } | null {
         const stmt = this.db.prepare("SELECT * FROM form_patterns ORDER BY priority DESC");
-        const patterns = stmt.all() as any[];
+        const patterns = stmt.all() as FormPatternRow[];
 
         for (const pattern of patterns) {
             try {
@@ -159,7 +160,7 @@ export class CacheService {
      */
     getAllFormPatterns(): FormPattern[] {
         const stmt = this.db.prepare("SELECT * FROM form_patterns ORDER BY priority DESC");
-        const rows = stmt.all() as any[];
+        const rows = stmt.all() as FormPatternRow[];
 
         return rows.map(row => ({
             id: row.id,
