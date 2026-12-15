@@ -1,18 +1,17 @@
-# AI Form Autofill v4 — 失敗しても止まらないフォーム自動送信ツール
-
-> **AI Form Autofill シリーズ** — 問い合わせフォームの自動入力ツールを、4世代にわたって作り直してきた記録です。
->
-> | 版 | 時期 | 方式 |
-> |---|---|---|
-> | [v1](https://github.com/yamada-daniel0323/ai-form-autofill-v1) | 2025年3月 | 項目名を日本語解析(spaCy)で判定 / Flask + Selenium |
-> | [v2](https://github.com/yamada-daniel0323/ai-form-autofill-v2) | 2025年4月 | 項目の判定を AI(Gemini)に任せる / Flask + Selenium |
-> | [v3](https://github.com/yamada-daniel0323/ai-form-autofill-v3) | 2025年5〜6月 | ブラウザで操作・確認できる Web アプリ化 / Next.js + Playwright + Gemini |
-> | [v4](https://github.com/yamada-daniel0323/ai-form-autofill-v4) | 2026年1月 | 失敗時は手動対応へ回し、送信履歴を保存 / React + Express + Playwright + Docker |
->
-> **この版: v4**
-
+# AI Form Autofill — 失敗しても止まらないフォーム自動送信ツール
 
 AI（Gemini）とPlaywrightを活用した、Webフォーム自動送信ツールです。
+問い合わせフォームへの営業送信を自動化するために、約1年で4回作り直してきました。これはその最新版（v4）です。
+
+## これまでの経緯
+
+| 版 | 時期 | やったこと | 作り直した理由 |
+|---|---|---|---|
+| v1 | 2025年3月 | 「お名前」「氏名」などの項目名を、日本語解析（spaCy）で見分けて入力（Python / Flask + Selenium） | サイトごとに項目名の書き方がバラバラで、ルールでは判定しきれなかった |
+| v2 | 2025年4月 | どの欄に何を入れるかの判定を AI（Gemini）に任せた（Python / Flask + Selenium） | 判定の精度は上がったが、自動操作の様子が見えず、失敗の原因を追いにくかった |
+| v3 | 2025年5〜6月 | ブラウザで使える Web アプリにし、操作の様子や画面写真を確認できるようにした（Next.js + Playwright + Gemini） | 1件でも失敗すると処理が止まり、大量送信の運用に耐えられなかった |
+| **v4** | **2026年1月** | **送れなかったものは手動対応に回して処理を止めず、送信履歴をすべて保存（React + Express + Playwright + SQLite + Docker）** | — |
+
 
 ## 機能
 
