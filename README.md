@@ -1,4 +1,16 @@
-# お問い合わせフォーム自動送信ツール
+# AI Form Autofill v4 — 失敗しても止まらないフォーム自動送信ツール
+
+> **AI Form Autofill シリーズ** — 問い合わせフォームの自動入力ツールを、4世代にわたって作り直してきた記録です。
+>
+> | 版 | 時期 | 方式 |
+> |---|---|---|
+> | [v1](https://github.com/yamada-daniel0323/ai-form-autofill-v1) | 2025年3月 | 項目名を日本語解析(spaCy)で判定 / Flask + Selenium |
+> | [v2](https://github.com/yamada-daniel0323/ai-form-autofill-v2) | 2025年4月 | 項目の判定を AI(Gemini)に任せる / Flask + Selenium |
+> | [v3](https://github.com/yamada-daniel0323/ai-form-autofill-v3) | 2025年5〜6月 | ブラウザで操作・確認できる Web アプリ化 / Next.js + Playwright + Gemini |
+> | [v4](https://github.com/yamada-daniel0323/ai-form-autofill-v4) | 2026年1月 | 失敗時は手動対応へ回し、送信履歴を保存 / React + Express + Playwright + Docker |
+>
+> **この版: v4**
+
 
 AI（Gemini）とPlaywrightを活用した、Webフォーム自動送信ツールです。
 
